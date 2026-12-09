@@ -1,0 +1,4 @@
+# Adds the composer-side "poteto-method" method picker panel.
+- insert:
+    - id: poteto-panel
+      name: '@local/poteto-panel'

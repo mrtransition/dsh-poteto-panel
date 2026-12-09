@@ -1,0 +1,13 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+# logs and scratch
+*.log
+tmp/
+.tmp/
+
+# dependency folders (a linked bundle needs none)
+node_modules/

@@ -1,0 +1,53 @@
+{
+  "name": "@local/poteto-panel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A searchable panel above the composer: the poteto-method playbook as clickable cards you can copy or drop straight into the input box.",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "prompt",
+    "skill"
+  ],
+  "homepage": "https://github.com/mrtransition/dsh-poteto-panel#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mrtransition/dsh-poteto-panel.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mrtransition/dsh-poteto-panel/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "icon.svg",
+    "tests"
+  ],
+  "scripts": {
+    "test": "node tests/search.test.mjs"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

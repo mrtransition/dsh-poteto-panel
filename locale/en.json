@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Prompt method picker",
+    "description": "A searchable card panel above the composer: 17 prompts from the poteto method, grouped by briefing, assigning, verification, hardening, and general, each copyable or droppable straight into the input box.",
+    "detail": "docs/DETAIL.md"
+  }
+}
