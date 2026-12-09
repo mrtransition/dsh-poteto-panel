@@ -365,16 +365,12 @@ window.__ModuleLoader__.load({
     }
 
     const STYLE = `
-.pp-wrap{width:100%;box-sizing:border-box;font:inherit;color:var(--dsw-alias-label-primary)}
-.pp-launch{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:7px 12px;border:0.5px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);cursor:pointer;font:inherit;text-align:left;color:inherit}
-.pp-launch:hover{background:var(--dsw-alias-bg-layer-2)}
-.pp-launch:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
-.pp-launchIcon{display:flex;flex:0 0 auto;align-items:center;justify-content:center;width:22px;height:22px}
-.pp-launchText{display:flex;flex:1 1 auto;min-width:0;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
-.pp-launchTitle{font-size:13px;font-weight:600;line-height:18px}
-.pp-launchHint{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pp-launchAction{flex:0 0 auto;font-size:12px;line-height:18px;color:var(--dsw-alias-brand-primary)}
-.pp-panel{box-sizing:border-box;margin-top:8px;padding:12px;border:0.5px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1)}
+.pp-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:100%;box-sizing:border-box;font:inherit;color:var(--dsw-alias-label-primary)}
+.pp-fab{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:30px;height:30px;padding:0;border:0.5px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-1);cursor:pointer;color:inherit}
+.pp-fab:hover{background:var(--dsw-alias-bg-layer-2)}
+.pp-fab:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.pp-fab[aria-expanded="true"]{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2)}
+.pp-panel{width:100%;box-sizing:border-box;padding:12px;border:0.5px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1)}
 .pp-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
 .pp-search{flex:1 1 200px;min-width:160px;box-sizing:border-box;height:30px;padding:0 10px;border:0.5px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:12.5px;line-height:28px}
 .pp-search::placeholder{color:var(--dsw-alias-label-secondary)}
@@ -622,16 +618,15 @@ window.__ModuleLoader__.load({
         h('button', {
           type: 'button',
           ref: launchRef,
-          className: 'pp-launch',
+          className: 'pp-fab',
           'aria-expanded': open,
           'aria-controls': 'poteto-panel-body',
+          'aria-label': t('panel.launch'),
+          title: t('panel.launch') + ' — ' + t('panel.lead'),
           onClick: toggleOpen,
         },
-        h('span', { className: 'pp-launchIcon' }, h(PotatoIcon)),
-        h('span', { className: 'pp-launchText' },
-          h('span', { className: 'pp-launchTitle' }, t('panel.launch')),
-          h('span', { className: 'pp-launchHint' }, t('panel.lead'))),
-        h('span', { className: 'pp-launchAction' }, open ? t('panel.close') : t('panel.open'))),
+        h(PotatoIcon),
+        h('span', { className: 'pp-sr' }, t('panel.launch'))),
         open
           ? h('div', {
             id: 'poteto-panel-body',
@@ -661,6 +656,11 @@ window.__ModuleLoader__.load({
               onClick: () => setStage(id),
             }, t('stage.' + id)))),
             h('span', { className: 'pp-count' }, t('panel.count', { n: visible.length })),
+            h('button', {
+              type: 'button',
+              className: 'pp-btn pp-ghost',
+              onClick: toggleOpen,
+            }, t('panel.close')),
             locked ? h('p', { className: 'pp-notice' }, t('panel.locked')) : null,
             h('p', { className: 'pp-sr', role: 'status', 'aria-live': 'polite' }, liveText)),
           visible.length === 0
