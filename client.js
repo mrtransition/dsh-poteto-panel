@@ -366,6 +366,8 @@ window.__ModuleLoader__.load({
 
     const STYLE = `
 .pp-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:100%;box-sizing:border-box;font:inherit;color:var(--dsw-alias-label-primary)}
+.pp-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:30px}
+.pp-toast{font-size:12px;line-height:18px;padding:2px 8px;border-radius:999px;border:0.5px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-state-success-primary);white-space:nowrap}
 .pp-fab{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:30px;height:30px;padding:0;border:0.5px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-1);cursor:pointer;color:inherit}
 .pp-fab:hover{background:var(--dsw-alias-bg-layer-2)}
 .pp-fab:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
@@ -521,6 +523,17 @@ window.__ModuleLoader__.load({
 
       const locked = phase !== undefined && phase !== 'plain'
 
+      /** Drop back to the icon, keeping the confirmation readable and the focus owned. */
+      const collapse = () => {
+        setOpen(false)
+        try {
+          window.sessionStorage.setItem(STORAGE_KEY, '0')
+        } catch {
+          // A blocked storage only costs the remembered state.
+        }
+        if (launchRef.current !== null) launchRef.current.focus()
+      }
+
       const fill = (method) => {
         const text = bodyOf(method).text
         if (inputActions === undefined || inputActions === null) {
@@ -536,6 +549,7 @@ window.__ModuleLoader__.load({
           if (!hasDraft) {
             inputActions.setDraft(text)
             announce(method.id, 'filled')
+            collapse()
             return
           }
           // A non-empty draft is never replaced: insert at the caret, or say why not.
@@ -545,7 +559,12 @@ window.__ModuleLoader__.load({
           const inserted = span !== undefined && span !== null
             && typeof inputActions.insertText === 'function'
             && inputActions.insertText(text, span) === true
-          announce(method.id, inserted ? 'filled' : 'fillBlocked')
+          if (inserted) {
+            announce(method.id, 'filled')
+            collapse()
+            return
+          }
+          announce(method.id, 'fillBlocked')
         } catch {
           announce(method.id, 'fillFailed')
         }
@@ -555,17 +574,12 @@ window.__ModuleLoader__.load({
         const card = event && event.currentTarget ? event.currentTarget.closest('.pp-card') : null
         const ok = await copyPrompt(bodyOf(method).text, card)
         announce(method.id, ok ? 'copied' : 'copyFailed')
+        if (ok) collapse()
       }
 
       const onPanelKeyDown = (event) => {
         if (event.key !== 'Escape') return
-        setOpen(false)
-        try {
-          window.sessionStorage.setItem(STORAGE_KEY, '0')
-        } catch {
-          // Ignored: closing the panel matters more than the memo.
-        }
-        if (launchRef.current !== null) launchRef.current.focus()
+        collapse()
       }
 
       const card = (method) => {
@@ -613,20 +627,27 @@ window.__ModuleLoader__.load({
         : (feedbackMethod === null
           ? t('panel.' + feedback.kind)
           : bodyOf(feedbackMethod).title + ' · ' + t('panel.' + feedback.kind))
+      /** Confirmation that stays readable after the panel drops back to the icon. */
+      const toastText = !open && feedback !== null
+        && (feedback.kind === 'filled' || feedback.kind === 'copied')
+        ? t('panel.' + feedback.kind)
+        : ''
 
       return h('div', { className: 'pp-wrap' },
-        h('button', {
-          type: 'button',
-          ref: launchRef,
-          className: 'pp-fab',
-          'aria-expanded': open,
-          'aria-controls': 'poteto-panel-body',
-          'aria-label': t('panel.launch'),
-          title: t('panel.launch') + ' — ' + t('panel.lead'),
-          onClick: toggleOpen,
-        },
-        h(PotatoIcon),
-        h('span', { className: 'pp-sr' }, t('panel.launch'))),
+        h('div', { className: 'pp-row' },
+          toastText === '' ? null : h('span', { className: 'pp-toast', 'aria-hidden': 'true' }, toastText),
+          h('button', {
+            type: 'button',
+            ref: launchRef,
+            className: 'pp-fab',
+            'aria-expanded': open,
+            'aria-controls': 'poteto-panel-body',
+            'aria-label': t('panel.launch'),
+            title: t('panel.launch') + ' — ' + t('panel.lead'),
+            onClick: toggleOpen,
+          },
+          h(PotatoIcon))),
+        h('p', { className: 'pp-sr', role: 'status', 'aria-live': 'polite' }, liveText),
         open
           ? h('div', {
             id: 'poteto-panel-body',
@@ -659,10 +680,9 @@ window.__ModuleLoader__.load({
             h('button', {
               type: 'button',
               className: 'pp-btn pp-ghost',
-              onClick: toggleOpen,
+              onClick: collapse,
             }, t('panel.close')),
-            locked ? h('p', { className: 'pp-notice' }, t('panel.locked')) : null,
-            h('p', { className: 'pp-sr', role: 'status', 'aria-live': 'polite' }, liveText)),
+            locked ? h('p', { className: 'pp-notice' }, t('panel.locked')) : null),
           visible.length === 0
             ? h('div', { className: 'pp-empty' },
               h('span', null, t('panel.empty')),
